@@ -2,7 +2,7 @@
    acesso.js — entrada por CÓDIGO (DOR-XXXX-XXXX).
    A lista de doramas nunca fica aberta no site. Dois modos:
    • SERVIDOR: ACESSO.url preenchida; o servidor confere o código e entrega a lista.
-   • TESTE: a lista está em catalogo.bin, cifrada (AES-256-GCM); só o código abre.
+   • TESTE: a lista está em acervo.bin, cifrada (AES-256-GCM); só um código válido abre.
    Depois de entrar, a lista fica guardada no aparelho para abrir sem internet.
    ========================================================= */
 import { ACESSO } from "./config.js";
@@ -22,6 +22,9 @@ export function acessoNormalizar(txt) {
   return `DOR-${corpo.slice(0, 4)}-${corpo.slice(4)}`;
 }
 
+/* Link pessoal: .../dorama-book/#codigo=DOR-XXXX-XXXX (o que vem depois do # não vai para o servidor). */
+export const acessoDoLink = () => acessoNormalizar((/[#&]codigo=([^&]+)/.exec(location.hash) || [])[1]);
+
 const acessoLer = () => { try { return JSON.parse(localStorage.getItem(ACESSO_LS)); } catch { return null; } };
 const acessoGravar = (v) => { try { localStorage.setItem(ACESSO_LS, JSON.stringify(v)); } catch { /* bloqueado */ } };
 
@@ -32,16 +35,25 @@ async function acessoListaGuardada() {
   try { const c = await caches.open(ACESSO_CACHE); const r = await c.match(ACESSO_CHAVE); return r ? await r.json() : null; } catch { return null; }
 }
 
+/* acervo.bin = [4 bytes: tamanho do cabeçalho][cabeçalho JSON][iv 12][lista cifrada].
+   Cada código abre a sua cópia da chave da lista; assim dá para desligar um só. */
+const acessoB64 = (t) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
 async function acessoAbrirCifrado(codigo) {
-  const r = await fetch("catalogo.bin", { cache: "no-cache" });
+  const r = await fetch("acervo.bin", { cache: "no-cache" });
   if (!r.ok) throw new Error("rede");
   const b = new Uint8Array(await r.arrayBuffer());
+  const fim = 4 + new DataView(b.buffer).getUint32(0);
+  const cab = JSON.parse(new TextDecoder().decode(b.slice(4, fim)));
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(codigo), "PBKDF2", false, ["deriveKey"]);
-  const chave = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b.slice(0, 16), iterations: 600000 },
+  const minha = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: acessoB64(cab.sal), iterations: 600000 },
     base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  let claro;
-  try { claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(16, 28) }, chave, b.slice(28)); }
-  catch { return { negado: true }; }
+  let crua = null;
+  for (const k of cab.chaves) {
+    try { crua = await crypto.subtle.decrypt({ name: "AES-GCM", iv: acessoB64(k.iv) }, minha, acessoB64(k.c)); break; } catch { /* não é a deste código */ }
+  }
+  if (!crua) return { negado: true };
+  const chave = await crypto.subtle.importKey("raw", crua, "AES-GCM", false, ["decrypt"]);
+  const claro = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(fim, fim + 12) }, chave, b.slice(fim + 12));
   const fluxo = new Blob([claro]).stream().pipeThrough(new DecompressionStream("gzip"));
   return { lista: await new Response(fluxo).json() };
 }

@@ -263,7 +263,7 @@ async function init() {
   document.documentElement.setAttribute("data-theme", theme);
   $("#themeToggle").textContent = theme === "dark" ? "🌙" : "☀️";
 
-  entradaMontar((a) => { abrirAcervo(a); toast("Bem-vinda ao dorama book! 💜"); });
+  entradaMontar((a) => { abrirAcervo(a); toast("Boas-vindas ao dorama book! 💜"); });
   contaLigar();
   wireEvents();
 

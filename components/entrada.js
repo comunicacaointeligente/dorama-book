@@ -1,7 +1,7 @@
 /* =========================================================
    entrada.js — tela de entrada por código. Cobre o app até a pessoa entrar.
    ========================================================= */
-import { acessoEntrar, acessoAtual, acessoSair } from "../js/acesso.js";
+import { acessoEntrar, acessoAtual, acessoSair, acessoDoLink } from "../js/acesso.js";
 
 let entradaAoEntrar = () => {};
 const entradaEl = () => document.getElementById("entrada");
@@ -27,6 +27,16 @@ export function entradaMontar(onEntrar) {
       </section>
     </main>`;
   el.addEventListener("submit", entradaEnviar);
+  entradaDoLink();
+  addEventListener("hashchange", entradaDoLink);
+}
+
+/* Quem chega pelo link pessoal encontra o código já preenchido. */
+function entradaDoLink() {
+  const codigo = acessoDoLink();
+  if (!codigo) return;
+  entradaEl().querySelector("[name=codigo]").value = codigo;
+  entradaEl().querySelector(".entrada-aviso").textContent = "Seu código já está preenchido. Guarde: no iPhone, o ícone pede o código mais uma vez.";
 }
 
 function entradaMostrar(sim) {
