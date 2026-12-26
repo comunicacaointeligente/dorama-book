@@ -90,7 +90,7 @@ const SELOS = [
   { test: s => (s.cat["Médicos"] ?? 0) >= 2, emoji: "🩺", label: "Fã de jaleco" },
   { test: s => (s.cat["Advogados"] ?? 0) >= 2, emoji: "⚖️", label: "Team Tribunal" },
   { test: s => (s.cat["CEO"] ?? 0) + (s.cat["Casamento por contrato"] ?? 0) >= 2, emoji: "💍", label: "Fã da fórmula CEO+contrato" },
-  { test: s => s.notaAlta && s.notaAlta.length > 0, emoji: "⭐", label: "Deu 10 pra alguém" },
+  { test: s => s.notaAlta && s.notaAlta.length > 0, emoji: "⭐", label: "Deu 10 para alguém" },
   { test: s => s.assisti >= 10 && s.favoritos === 0, emoji: "🕵️", label: "Assiste muito, favorita pouco" },
 ];
 

@@ -98,8 +98,9 @@ function ytEmbed(url) {
 export function openModal(id) {
   const d = STATE.byId[id]; if (!d) return;
   const [c1, c2] = posterColors(d.id);
-  const back = resolveBackdrop(d);
   const poster = resolvePoster(d);
+  /* Sem foto larga, o topo usa a própria capa desfocada, sem ficar vazio nem cortar letreiro. */
+  const larga = resolveBackdrop(d), back = larga || poster;
 
   const seen = new Set();
   const chips = [
@@ -118,8 +119,8 @@ export function openModal(id) {
   const flags = [
     d.triangulo_amoroso === true ? mchip("💔 Triângulo amoroso") : "",
     finalTxt ? mchip(`${FINAL_ICON[finalTxt.toLowerCase()] || "🎭"} Final ${finalTxt.toLowerCase()}`) : "",
-    perfil.iniciante ? mchip("👶 Bom pra começar") : "",
-    (perfil.dorameiro_veterano || perfil.veterano) ? mchip("🎓 Pra veteranos") : "",
+    perfil.iniciante ? mchip("👶 Bom para começar") : "",
+    (perfil.dorameiro_veterano || perfil.veterano) ? mchip("🎓 Para veteranos") : "",
   ].join("");
 
   const meters = [
@@ -143,7 +144,7 @@ export function openModal(id) {
 
   document.getElementById("modalCard").innerHTML = `
     <div class="modal-banner" style="--pc1:${c1};--pc2:${c2}">
-      ${back ? `<div class="modal-bannerimg" style="background-image:url('${back}')"></div><div class="modal-bannerscrim"></div>` : ""}
+      ${back ? `<div class="modal-bannerimg${larga ? "" : " da-capa"}" style="background-image:url('${back}')"></div><div class="modal-bannerscrim"></div>` : ""}
       <button class="modal-close" id="modalClose" aria-label="Fechar">✕</button>
     </div>
     <div class="modal-inner">

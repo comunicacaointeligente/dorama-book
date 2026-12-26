@@ -1,6 +1,6 @@
 /* service-worker.js — faz o dorama book abrir pelo ícone, mesmo sem internet.
    VERSAO e ARQUIVOS são preenchidos por montar-app.mjs a cada montagem. */
-const VERSAO = "0f944d2731";
+const VERSAO = "9ed3564180";
 const ARQUIVOS = ["./","app.js","styles.css","manifest.webmanifest","js/acesso.js","js/config.js","js/diagnostico.js","js/filters.js","js/filtro.js","js/instalar.js","js/logos.js","js/plataformas.js","js/share.js","js/store.js","js/user.js","js/views.js","components/biblioteca.js","components/card.js","components/entrada.js","components/hero.js","components/modal.js","components/rail.js","assets/icons/icone-192.png","assets/icons/icone-512.png","assets/icons/icone-apple-180.png","assets/icons/icone-mascara-512.png"];
 const CASCA = `dorama-casca-${VERSAO}`;
 const POSTERS = "dorama-posters-v1";

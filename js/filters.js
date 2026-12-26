@@ -1,7 +1,7 @@
 /* =========================================================
    filters.js — busca e filtragem (lógica pura, sem DOM)
    ========================================================= */
-import { STATE, getNota, sensacao, streamingList, getFlag, nivelConteudo } from "./store.js";
+import { STATE, getNota, sensacao, streamingList, getFlag, nivelConteudo, resolveBackdrop } from "./store.js";
 import { EXPERIENCIAS } from "./config.js";
 
 /* Países: casam por inclusão (dado pode vir "Coreia do Sul", "Coreia", etc.). */
@@ -187,4 +187,19 @@ export function selosDe(d, limite = 5) {
 export function pickRandom(pool = STATE.all) {
   if (!pool.length) return null;
   return pool[Math.floor(Math.random() * pool.length)];
+}
+
+/* Destaques do banner: os mesmos o dia inteiro, outros no dia seguinte.
+   Só entra quem tem foto larga e conteúdo leve; 3 dos mais bem avaliados + os recentes. */
+export function destaquesDoDia(n = 5) {
+  const hoje = new Date(), dia = `${hoje.getFullYear()}-${hoje.getMonth() + 1}-${hoje.getDate()}`;
+  const peso = (id) => { let h = 2166136261; for (const c of dia + id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const textoLimpo = (t) => !/[—–]|\b(pra|pro|pras|pros)\b|[A-ZÀ-Ú]{4,}/.test(t);   // sinopse em revisão não vai para o banner
+  const sortear = (l) => l.filter((d) => resolveBackdrop(d) && d.sinopse && nivelConteudo(d) === "leve" && textoLimpo(d.sinopse)).sort((a, b) => peso(a.id) - peso(b.id));
+  const bons = sortear(topRated(150)), topo = bons.slice(0, 3);
+  const novos = sortear(STATE.all.filter((d) => d.ano >= hoje.getFullYear() - 1 && getNota(d) >= 7.5 && !topo.includes(d)));
+  const lista = [];
+  for (let i = 0; i < n; i++) lista.push(topo[i], novos[i]);
+  lista.push(...bons);   // completa se faltar lançamento
+  return [...new Set(lista.filter(Boolean))].slice(0, n);
 }

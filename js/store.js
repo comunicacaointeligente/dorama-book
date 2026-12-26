@@ -24,7 +24,7 @@ export function posterColors(id) {
   return [`hsl(${h} 45% 26%)`, `hsl(${(h + 40) % 360} 55% 14%)`];
 }
 export function flag(pais) { return FLAGS[pais] || "🌏"; }
-export function fmtNota(n) { return (n != null && n !== "") ? Number(n).toFixed(1) : "—"; }
+export function fmtNota(n) { return (n != null && n !== "") ? Number(n).toFixed(1).replace(".", ",") : "—"; }
 
 /* Resolve imagem: TMDb path (/xxx.jpg), URL completa, ou nome de arquivo local. */
 function resolveImg(value, tmdbSize, localDir) {

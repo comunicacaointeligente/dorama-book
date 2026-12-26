@@ -28,7 +28,7 @@ export function renderCard(d) {
     <div class="poster" style="--pc1:${c1};--pc2:${c2}">
       ${img}
       <div class="poster-fallback"><b>${d.titulo}</b><span>${d.ano || ""}</span></div>
-      <div class="rating-badge">★ ${fmtNota(getNota(d))}</div>
+      ${getNota(d) > 0 ? `<div class="rating-badge">★ ${fmtNota(getNota(d))}</div>` : ""}
       ${(d.obra_prima === true || (getNota(d) ?? 0) >= 9) ? '<div class="mp-badge" title="Obra-prima">⭐</div>' : ""}
       <div class="card-status">${statusHTML(d.id)}</div>
       <div class="quick-actions">
@@ -50,7 +50,7 @@ export function renderCards(list) { return list.map(renderCard).join(""); }
 
 /* Fade-in robusto: marca .loaded mesmo com imagem em cache; erro cai no gradiente. */
 export function hydrateImages(root = document) {
-  root.querySelectorAll(".poster img, .hero-poster img, .modal-poster img").forEach(img => {
+  root.querySelectorAll(".poster img, .modal-poster img").forEach(img => {
     if (img.dataset.hy) return; img.dataset.hy = "1";
     if (img.complete && img.naturalWidth > 0) img.classList.add("loaded");
     else {

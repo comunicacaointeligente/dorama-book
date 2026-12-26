@@ -5,7 +5,7 @@ import { $, $$, STATE, itemsInList, itemsDaLista, toast, resolvePoster, flag } f
 import { LIST_MENU, CATEGORY_MENU, QUICK_FILTERS, MOODS, PAGE_SIZE, EXPERIENCIAS, CONTEUDO } from "./config.js";
 import { inList, listaIds, listasPersonalizadas, getLista } from "./user.js";
 import { renderBiblioteca } from "../components/biblioteca.js";
-import { byFacet, search, topRated, latest, masterpieces, pickRandom, byExperiencia, contarPlataformas } from "./filters.js";
+import { byFacet, search, topRated, latest, masterpieces, pickRandom, destaquesDoDia, byExperiencia, contarPlataformas } from "./filters.js";
 import { renderCards, hydrateImages, statusHTML } from "../components/card.js";
 import { renderRail } from "../components/rail.js";
 import { renderHero } from "../components/hero.js";
@@ -104,12 +104,12 @@ export function renderHome() {
     .filter(d => d.status === "Em produção" || (d.ano >= 2026 && d.status !== "Finalizado"))
     .sort((a, b) => (b.ano || 0) - (a.ano || 0))
     .slice(0, 14);
-  renderRail($('[data-rail="embreve"]'), { title: "🔜 Em breve", sub: "lançamentos recentes e previstos", items: embreve });
-  renderRail($('[data-rail="ultimos"]'), { title: "🆕 Últimos adicionados", sub: "recém-chegados ao acervo", items: latest(14) });
-  renderRail($('[data-rail="melhores"]'), { title: "🏆 Mais bem avaliados", sub: "as maiores notas da curadoria", items: topRated(14) });
-  renderRail($('[data-rail="obras"]'), { title: "⭐ Obras-primas", sub: "os imperdíveis", items: masterpieces() });
-  renderRail($('[data-rail="top100"]'), { title: "🔥 Top 100", sub: "ranking geral", items: topRated(100) });
-  renderHero(pickRandom([...topRated(10), ...embreve.slice(0, 10)]));
+  renderRail($('[data-rail="embreve"]'), { title: "Em breve", sub: "lançamentos recentes e previstos", items: embreve });
+  renderRail($('[data-rail="ultimos"]'), { title: "Últimos adicionados", sub: "recém-chegados ao acervo", items: latest(14) });
+  renderRail($('[data-rail="melhores"]'), { title: "Mais bem avaliados", sub: "as maiores notas da curadoria", items: topRated(14) });
+  renderRail($('[data-rail="obras"]'), { title: "Obras-primas", sub: "os imperdíveis", items: masterpieces() });
+  renderRail($('[data-rail="top100"]'), { title: "Top 100", sub: "ranking geral", items: topRated(100) });
+  renderHero(destaquesDoDia(5));
   hydrateImages(document);
 }
 
@@ -249,6 +249,10 @@ export function refreshListUI(id) {
   $$(`.card[data-id="${id}"] .card-status`).forEach(el => (el.innerHTML = statusHTML(id)));
   $$(`.sg[data-open="${id}"] .sg-status`).forEach(el => (el.innerHTML = statusHTML(id)));
   $$(`.hero-status[data-id="${id}"]`).forEach(el => (el.innerHTML = statusHTML(id)));
+  $$(`.hero-actions [data-qa="quero"][data-id="${id}"]`).forEach(b => {
+    const na = inList("quero", id);
+    b.setAttribute("aria-pressed", na); b.textContent = na ? "✓ Na sua lista" : "Quero assistir";
+  });
   renderStatusChips();
 }
 
